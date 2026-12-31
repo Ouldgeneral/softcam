@@ -7,10 +7,10 @@ jobs:
       matrix:
         include:
           # Your camera names go here: all different; letters, numbers and spaces only
-          - { n: 1, name: 'Malick-Cam-1' }
-          - { n: 2, name: 'Malick-Cam-2' }
-          - { n: 3, name: 'Malick-Cam-3' }
-          - { n: 4, name: 'Malick-Cam-4' }
+          - { n: 1, name: 'Malick Cam 1' }
+          - { n: 2, name: 'Malick Cam 2' }
+          - { n: 3, name: 'Malick Cam 3' }
+          - { n: 4, name: 'Malick Cam 4' }
     steps:
       - uses: actions/checkout@v4
       - uses: microsoft/setup-msbuild@v2
