@@ -1,0 +1,38 @@
+name: build-4-cameras
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: windows-2022
+    strategy:
+      matrix:
+        include:
+          # Your camera names go here: all different; letters, numbers and spaces only
+          - { n: 1, name: 'Front Desk' }
+          - { n: 2, name: 'Studio' }
+          - { n: 3, name: 'Screen Share' }
+          - { n: 4, name: 'Backup' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Give this camera its own name, shared memory and CLSID
+        shell: pwsh
+        env:
+          CAM_NAME: ${{ matrix.name }}
+        run: |
+          $n = ${{ matrix.n }}
+          $pattern = '(CLSID_DShowSoftcam\b[^0-9;)]*0x)[0-9a-fA-F]{8}'
+          $ids = 0
+          Get-ChildItem src -Recurse -Include *.cpp,*.h | ForEach-Object {
+            $old = Get-Content $_.FullName -Raw
+            if ($old -match $pattern) { $ids++ }
+            $new = $old.Replace('DirectShow Softcam', $env:CAM_NAME)
+            $new = $new -replace $pattern, "`${1}C0FFEE0$n"
+            if ($new -cne $old) { Set-Content $_.FullName $new -NoNewline }
+          }
+          if ($ids -eq 0) { throw 'CLSID not found, Softcam source has changed' }
+      - run: msbuild softcam.sln /t:softcam /p:Configuration=Release /p:Platform=x64
+      - run: copy dist\bin\x64\softcam.dll camera${{ matrix.n }}.dll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: camera${{ matrix.n }}
+          path: camera${{ matrix.n }}.dll
